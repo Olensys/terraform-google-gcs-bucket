@@ -86,7 +86,7 @@ variable "iam_members" {
 }
 
 variable "force_destroy" {
-  description = "Whether destroying the bucket also deletes all objects in it."
+  description = "Whether destroying the bucket also deletes all objects in it. Not allowed when context.environment is prod."
   type        = bool
   default     = false
 }

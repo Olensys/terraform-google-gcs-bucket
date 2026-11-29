@@ -63,6 +63,18 @@ locals {
   }
 }
 
+# A prod bucket must never be emptied by a destroy.
+resource "terraform_data" "force_destroy_guard" {
+  count = var.create ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = !var.force_destroy || var.context.environment != "prod"
+      error_message = "force_destroy is not allowed when context.environment is prod."
+    }
+  }
+}
+
 module "this" {
   source  = "terraform-google-modules/cloud-storage/google//modules/simple_bucket"
   version = "12.4.1"
@@ -83,4 +95,6 @@ module "this" {
   iam_members              = local.iam_members
   encryption               = var.kms_key_name == null ? null : { default_kms_key_name = var.kms_key_name }
   soft_delete_policy       = { retention_duration_seconds = local.hardening.soft_delete_retention_seconds }
+
+  depends_on = [terraform_data.force_destroy_guard]
 }
