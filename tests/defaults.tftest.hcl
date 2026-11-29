@@ -201,3 +201,34 @@ run "test_tags_contract" {
     error_message = "context.extra_tags must be merged and normalised."
   }
 }
+
+run "test_force_destroy_blocked_in_prod" {
+  command = plan
+
+  variables {
+    force_destroy = true
+    context = {
+      organization = "olensys"
+      environment  = "prod"
+      application  = "example"
+      owner        = "platform"
+      cost_center  = "eng"
+    }
+  }
+
+  expect_failures = [terraform_data.force_destroy_guard]
+}
+
+run "test_force_destroy_allowed_outside_prod" {
+  command = plan
+
+  variables {
+    force_destroy = true
+  }
+
+  # SMOKE: the plan succeeding without the guard firing is the check.
+  assert {
+    condition     = output.hardening != null
+    error_message = "force_destroy is allowed outside prod."
+  }
+}

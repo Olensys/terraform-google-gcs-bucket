@@ -9,6 +9,7 @@ Cloud Storage bucket with uniform access, public access prevention, optional ver
 - Soft delete follows the provider default (7 days) unless `soft_delete_retention_seconds` is set (`0` disables it, otherwise 7 to 90 days in seconds).
 - `storage_class = "STANDARD"`.
 - Versioning defaults to on in prod and off elsewhere; set `versioning_enabled` to `true` or `false` to override.
+- `force_destroy` is refused in prod, so a destroy cannot delete the objects.
 - Encryption is Google-managed unless `kms_key_name` is set.
 - `context.extra_tags` keys and values are normalised to valid GCP label syntax (lowercase, `[^a-z0-9_-]` → `-`, 63 chars); `labels` are applied verbatim and win.
 
@@ -56,7 +57,9 @@ Once the bucket is managed, flip `uniform_bucket_level_access` back to `true` an
 
 ## Providers
 
-No providers.
+| Name | Version |
+| ---- | ------- |
+| <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Modules
 
@@ -66,7 +69,9 @@ No providers.
 
 ## Resources
 
-No resources.
+| Name | Type |
+| ---- | ---- |
+| [terraform_data.force_destroy_guard](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 
 ## Inputs
 
@@ -78,7 +83,7 @@ No resources.
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | ID of the project that owns the bucket. | `string` | n/a | yes |
 | <a name="input_cors_rules"></a> [cors\_rules](#input\_cors\_rules) | CORS rules for the bucket. | <pre>list(object({<br/>    allowed_origins = list(string)<br/>    allowed_methods = list(string)<br/>    allowed_headers = optional(list(string), [])<br/>    max_age_seconds = optional(number, 3600)<br/>  }))</pre> | `[]` | no |
 | <a name="input_create"></a> [create](#input\_create) | Whether to create any resources. Set false to create nothing. | `bool` | `true` | no |
-| <a name="input_force_destroy"></a> [force\_destroy](#input\_force\_destroy) | Whether destroying the bucket also deletes all objects in it. | `bool` | `false` | no |
+| <a name="input_force_destroy"></a> [force\_destroy](#input\_force\_destroy) | Whether destroying the bucket also deletes all objects in it. Not allowed when context.environment is prod. | `bool` | `false` | no |
 | <a name="input_iam_members"></a> [iam\_members](#input\_iam\_members) | Bucket IAM bindings as a map of role to the list of members granted that role. | `map(list(string))` | `{}` | no |
 | <a name="input_kms_key_name"></a> [kms\_key\_name](#input\_kms\_key\_name) | Cloud KMS key (projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>) used as the default customer-managed encryption key. Null uses Google-managed encryption. | `string` | `null` | no |
 | <a name="input_labels"></a> [labels](#input\_labels) | Labels merged onto the bucket, applied last. Callers must already normalise them for GCP. | `map(string)` | `{}` | no |
